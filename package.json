@@ -1,0 +1,15 @@
+{
+  "name": "bookvault-verification",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:browser": "node tests/browser.cjs",
+    "test:db": "node tests/database.mjs",
+    "test:edge": "deno test --allow-env tests/edge.ts"
+  },
+  "devDependencies": {
+    "pg": "8.23.1",
+    "playwright": "1.62.1",
+    "deno": "2.9.9"
+  }
+}

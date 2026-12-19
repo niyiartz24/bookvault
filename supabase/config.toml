@@ -1,0 +1,4 @@
+project_id = "bookvault"
+[functions.bookvault-payments]
+# Paystack sends no Supabase JWT. This endpoint checks the webhook signature or validates the user's token with Supabase Auth.
+verify_jwt = false

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="referrer" content="no-referrer">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#171329">
+    <meta name="description" content="BookVault — discover and download digital books.">
+    <title>BookVault — Your next read is here</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/epubjs@0.3.93/dist/epub.min.js"></script>
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <div
+      class="announcement"><span class="status-dot"></span> A quieter place to find your next great read</div>
+    <header class="site-header">
+      <a class="brand" href="#"
+        aria-label="BookVault home"><span class="brand-mark">B</span><span>bookvault<span class="brand-period">.</span></span></a>
+      <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#library">Explore books</a><a href="#personalSection" id="navShelfLink" hidden>My bookshelf</a><a href="#recommendationSection">Recommendations</a><a href="#about">About</a>
+    </nav>
+      <div class="header-actions">
+        <button class="icon-button" id="mobileSearchBtn" aria-label="Search books"
+          title="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg></button>
+        <button class="button button-quiet button-small" id="myShelfButton" hidden>My shelf</button>
+        <button class="button button-quiet button-small" id="authButton">Sign in</button>
+        <button class="button button-primary button-small" id="headerAdminBtn" hidden>Dashboard</button>
+        <button class="menu-button" id="menuBtn" aria-label="Open menu"
+          aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> YOUR DIGITAL BOOKSHELF</div>
+          <h1>Stories worth<br>staying <em>for.</em></h1>
+          <p>Thoughtful reads, fresh perspectives, and ideas that stay with you. Find your next favourite book in a library made for curious minds.</p>
+          <div
+            class="hero-actions"><a class="button button-primary" href="#library">Explore the library <span aria-hidden="true">↗</span></a><button class="text-button" id="heroAccountBtn">Create a free account <span aria-hidden="true">→</span></button></div>
+          <div
+            class="hero-proof"><div class="proof-avatars"><span>R</span><span>A</span><span>M</span></div><span>Made for readers, everywhere.</span></div>
+        </div>
+        <div class="hero-art" aria-label="Decorative book cover artwork">
+          <div class="art-glow"></div>
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="floating-note note-top">A WORLD OF IDEAS</div>
+          <div class="book-stack">
+            <div
+              class="book book-back"><span class="book-back-mark">BV</span><span class="book-back-title">THE<br>INNER<br>ATLAS</span><span class="book-back-footer">VOL. 01 · ESSAYS</span></div>
+            <div
+              class="book book-front"><span class="cover-kicker">A BOOKVAULT EDITION</span><span class="cover-symbol">✳</span><span class="cover-title">The Art<br>of <i>Becoming</i></span><span class="cover-author">NOTES ON A LIFE WELL READ</span><span class="cover-rule"></span><span class="cover-footer">BOOKVAULT / 001</span></div>
+          </div>
+          <div
+            class="floating-note note-bottom"><span class="note-spark">✳</span><span>Open a book.<br>Open a possibility.</span></div>
+        </div>
+      </section>
+
+      <section class="trust-strip" aria-label="BookVault features">
+        <div><span class="trust-icon">↗</span><span>Instant digital access</span></div>
+        <div><span class="trust-icon">▤</span><span>PDF & EPUB formats</span></div>
+        <div><span class="trust-icon">⌁</span><span>Your library, anywhere</span></div>
+      </section>
+
+      <section class="library-section section-wrap" id="library">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> THE COLLECTION</div>
+            <h2>Find your next <em>read.</em></h2>
+            <p class="section-subtitle">Explore the shelves. Follow your curiosity.</p>
+          </div>
+          <div class="library-count" id="bookCount">Loading library…</div>
+        </div>
+        <div class="library-tools">
+          <label
+            class="search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg><input id="searchInput" type="search" placeholder="Search titles, authors, ISBNs, topics…" autocomplete="off"><kbd>/</kbd></label>
+          <select id="categoryFilter"
+            aria-label="Filter by category"><option value="">All categories</option></select>
+          <select id="sortFilter"
+            aria-label="Sort books"><option value="newest">Recently added</option><option value="title">Title A–Z</option><option value="popular">Most downloaded</option><option value="rating">Highest rated</option></select>
+        </div>
+        <div class="notice" id="setupNotice"
+          hidden><strong>One last setup step.</strong><span> Add your Supabase project URL and anon key in <code>script.js</code>, then run the SQL setup file.</span></div>
+        <div class="book-grid" id="bookGrid" aria-live="polite">
+          <div class="loading-state"><span class="spinner"></span><p>Opening the library…</p></div>
+        </div>
+        <div class="empty-state" id="emptyState"
+          hidden><div class="empty-icon">⌕</div><h3>No books found</h3><p>Try another search or clear your filters.</p><button class="button button-quiet" id="clearFiltersBtn">Clear filters</button></div>
+      </section>
+
+      <section class="library-section section-wrap recommendation-section" id="recommendationSection">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> SELECTED FOR YOU</div>
+            <h2>Worth a <em>look.</em></h2>
+            <p class="section-subtitle"
+              id="recommendationIntro">Popular books and discoveries from the collection.</p>
+          </div>
+        </div>
+        <div class="book-grid" id="recommendationGrid">
+          <p class="muted">Loading recommendations…</p>
+        </div>
+      </section>
+
+      <section class="library-section section-wrap personal-section" id="personalSection" hidden>
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> YOUR READING SPACE</div>
+            <h2>Your <em>bookshelf.</em></h2>
+            <p class="section-subtitle">Your purchases, saved books, reading progress and downloads.</p>
+          </div>
+        </div>
+        <div class="shelf-tabs" role="tablist"
+          aria-label="Your bookshelf"><button class="shelf-tab active" data-shelf-tab="favorites" role="tab">Favourites</button><button class="shelf-tab" data-shelf-tab="purchases" role="tab">Purchases</button><button class="shelf-tab" data-shelf-tab="progress" role="tab">In progress</button><button class="shelf-tab" data-shelf-tab="downloads" role="tab">Download history</button></div>
+        <div class="book-grid" id="personalGrid">
+          <p class="muted">Sign in to view your bookshelf.</p>
+        </div>
+      </section>
+
+      <section class="reader-banner section-wrap" id="about">
+      <div class="banner-mark">B.</div><div><div class="eyebrow">MADE FOR THE CURIOUS</div><h2>A good book leaves<br>a door <em>open.</em></h2><p>Build your own digital bookshelf. Save discoveries, download your reads, and take them with you.</p></div><button class="button button-light" id="bannerAccountBtn">Join BookVault <span aria-hidden="true">→</span></button>
+      <div class="banner-decoration"></div>
+    </section>
+    </main>
+
+    <footer
+      class="site-footer"><a class="brand footer-brand" href="#"><span class="brand-mark">B</span><span>bookvault<span class="brand-period">.</span></span></a><p>A home for ideas worth keeping.</p><span class="footer-copy">© <span id="year"></span> BookVault</span></footer>
+
+    <div class="mobile-menu" id="mobileMenu"
+      hidden><a href="#library">Explore books</a><a href="#personalSection" id="mobileShelf" hidden>My bookshelf</a><a href="#about">About BookVault</a><button id="mobileAuthBtn">Sign in</button></div>
+
+    <dialog class="modal" id="authModal" aria-labelledby="authTitle">
+      <button class="modal-close" data-close="authModal" aria-label="Close dialog">×</button>
+      <div class="modal-brand"><span class="brand-mark">B</span></div>
+      <div class="eyebrow">YOUR PERSONAL BOOKSHELF</div>
+      <h2 id="authTitle">Welcome <em>back.</em></h2>
+      <p class="modal-intro" id="authIntro">Sign in to download books and keep track of your reading.</p>
+      <div
+        class="auth-tabs"><button class="auth-tab active" data-auth-mode="signin">Sign in</button><button class="auth-tab" data-auth-mode="signup">Create account</button></div>
+      <form
+        id="authForm"><label class="field-label" for="authEmail">Email address</label><input class="form-input" id="authEmail" type="email" autocomplete="email" placeholder="you@example.com" required><label class="field-label" for="authPassword">Password</label><input class="form-input" id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters" required><p class="form-hint" id="authHint">Use your BookVault account details.</p><button class="button button-primary button-full" id="authSubmit" type="submit">Sign in <span>→</span></button><p class="form-message" id="authMessage" role="status"></p></form>
+      <p class="fine-print">Your account is used to attribute downloads. Never share your password.</p>
+    </dialog>
+
+    <dialog class="modal book-modal" id="bookModal" aria-labelledby="bookModalTitle">
+      <button class="modal-close" data-close="bookModal" aria-label="Close dialog">×</button>
+      <div class="book-detail-layout">
+        <div class="book-detail-cover" id="detailCover"></div>
+        <div class="book-detail-copy">
+          <div class="eyebrow" id="detailCategory">BOOK DETAILS</div>
+          <h2 id="bookModalTitle">Book title</h2>
+          <p class="detail-author" id="detailAuthor"></p>
+          <p class="detail-description" id="detailDescription"></p>
+          <div class="detail-meta" id="detailMeta"></div>
+          <div class="detail-community">
+            <div class="rating-summary" id="ratingSummary">No reviews yet</div>
+            <div
+              class="detail-community-actions"><button class="button button-quiet button-small" id="favoriteBookBtn" type="button">Save to favourites</button><button class="button button-quiet button-small" id="readBookBtn" type="button">Read in browser</button><button class="button button-quiet button-small" id="shareBookBtn" type="button">Share book</button></div>
+          </div>
+          <div class="format-actions" id="formatActions"></div>
+          <p class="form-message" id="downloadMessage" role="status"></p>
+          <section class="reviews-panel">
+            <h3>Reader reviews</h3>
+            <div id="reviewsList">
+              <p class="muted">Loading reviews…</p>
+            </div>
+            <form
+              id="reviewForm"><label class="field-label" for="reviewRating">Your rating</label><select class="form-input" id="reviewRating" required><option value="5">5 — Loved it</option><option value="4">4 — Very good</option><option value="3">3 — Good</option><option value="2">2 — Not for me</option><option value="1">1 — Disappointing</option></select><label class="field-label" for="reviewText">Your review</label><textarea class="form-input" id="reviewText" maxlength="2000" rows="3" placeholder="What did you think of this book?" required></textarea><button class="button button-primary button-small" type="submit" id="submitReviewBtn">Post review</button><p class="form-message" id="reviewMessage" role="status"></p></form>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="modal reader-modal" id="readerModal" aria-labelledby="readerTitle">
+      <button class="modal-close" id="closeReaderBtn" type="button" aria-label="Close reader">×</button>
+      <div class="reader-topbar">
+        <div>
+          <div class="eyebrow">BOOKVAULT READER</div>
+          <h2 id="readerTitle">Reading</h2>
+          <p id="readerStatus" class="muted">Your progress saves to your account.</p>
+        </div>
+        <div
+          class="reader-controls"><button class="button button-quiet button-small" id="readerPrevBtn" type="button">Previous</button><span id="readerPageLabel">—</span><button class="button button-quiet button-small" id="readerNextBtn" type="button">Next</button></div>
+      </div>
+      <div class="reader-progress-track">
+        <div id="readerProgressBar"></div>
+      </div>
+      <div id="pdfReaderPane" class="pdf-reader-pane" hidden>
+        <canvas id="pdfCanvas"></canvas>
+      </div>
+      <div id="epubReaderPane" class="epub-reader-pane" hidden></div>
+      <p class="form-message" id="readerMessage" role="status"></p>
+    </dialog>
+
+    <dialog class="modal admin-modal" id="adminModal" aria-labelledby="adminTitle">
+      <button class="modal-close" data-close="adminModal" aria-label="Close dialog">×</button>
+      <div class="eyebrow">PRIVATE WORKSPACE</div>
+      <h2 id="adminTitle">Library <em>dashboard.</em></h2>
+      <p class="modal-intro">Manage your books, track sales and review activity.</p>
+      <div class="finance-tabs" id="workspaceTabs" hidden>
+        <button type="button" data-view="store" aria-pressed="true">Bookstore</button>
+        <button type="button" data-view="wallet" id="walletTab" hidden>Publisher wallet</button>
+        <button type="button" data-view="queue" id="queueTab"
+          hidden>Withdrawals <span id="queueCount"></span></button>
+      </div>
+      <div id="tenantSwitcherWrap"
+        hidden><label class="field-label" for="tenantSelect">Active bookstore</label><select class="form-input" id="tenantSelect"></select></div>
+      <div id="storeView">
+        <section class="admin-panel" id="tenantWorkspace" style="margin-bottom:1rem">
+          <h3>Bookstore profile</h3>
+          <p
+            class="form-hint">Each bookstore has its own books and analytics. Published books can appear in the shared BookVault catalogue.</p>
+          <form
+            id="tenantForm"><label class="field-label" for="tenantName">Bookstore name *</label><input class="form-input" id="tenantName" maxlength="100" required placeholder="e.g. Emmanuel's Digital Library"><label class="field-label" for="tenantSlug">Storefront slug *</label><input class="form-input" id="tenantSlug" maxlength="80" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="emmanuels-library"><p class="form-hint">Use lowercase letters, numbers and hyphens. Shared storefront URL support can be added when routing is deployed.</p><label class="field-label" for="tenantDescription">Description</label><textarea class="form-input" id="tenantDescription" maxlength="1200" rows="2" placeholder="What readers can find here"></textarea><button class="button button-primary button-small" type="submit" id="createTenantBtn">Create bookstore</button><p class="form-message" id="tenantMessage" role="status"></p></form>
+          <form id="tenantProfileForm"
+            hidden><h4>Update active bookstore profile</h4><label class="field-label" for="tenantEditName">Store name</label><input class="form-input" id="tenantEditName" maxlength="100" required><label class="field-label" for="tenantEditSlug">Storefront slug</label><input class="form-input" id="tenantEditSlug" maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" required><label class="field-label" for="tenantEditDescription">Description</label><textarea class="form-input" id="tenantEditDescription" maxlength="1200" rows="2"></textarea><button class="button button-quiet button-small" id="saveTenantProfileBtn" type="submit">Save profile changes</button><p class="form-message" id="tenantProfileMessage" role="status"></p></form>
+          <p class="form-message" id="tenantStatus" role="status"></p>
+        </section>
+        <div class="admin-stats" id="adminStats">
+          <div class="stat-card"><span>Published books</span><strong>—</strong></div>
+          <div class="stat-card"><span>Total downloads</span><strong>—</strong></div>
+          <div class="stat-card"><span>Unique readers</span><strong>—</strong></div>
+        </div>
+        <div class="admin-columns">
+          <section class="admin-panel">
+            <h3 id="uploadHeading">Add a book</h3>
+            <form
+              id="uploadForm"><label class="field-label" for="bookTitle">Book title *</label><input class="form-input" id="bookTitle" maxlength="180" required><label class="field-label" for="bookAuthor">Author</label><input class="form-input" id="bookAuthor" maxlength="160"><label class="field-label" for="bookIsbn">ISBN (optional)</label><input class="form-input" id="bookIsbn" maxlength="32" autocomplete="off" placeholder="ISBN-13"><label class="field-label" for="bookCategory">Category</label><input class="form-input" id="bookCategory" maxlength="80" placeholder="e.g. Business, Fiction"><label class="field-label" for="bookDescription">Description</label><textarea class="form-input" id="bookDescription" rows="3" maxlength="3000" placeholder="What is this book about?"></textarea><label class="check-row"><input id="bookIsPaid" type="checkbox"> This is a paid book</label><div id="bookPriceWrap" hidden><label class="field-label" for="bookPrice">Price in Nigerian naira (₦) *</label><input class="form-input" id="bookPrice" type="number" min="1" max="999999999" step="0.01" value="1000" inputmode="decimal"><p class="form-hint">Paystack collects the full price. BookVault takes 5% after Paystack fees. You earn the remainder.</p></div><label class="field-label" for="bookCover">Cover image (optional)</label><input class="file-input" id="bookCover" type="file" accept="image/jpeg,image/png,image/webp"><label class="field-label" for="bookFile">Book file (PDF or EPUB) *</label><input class="file-input" id="bookFile" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" required><p class="form-hint">Only upload books you own or have permission to distribute. Keep file sizes within your Supabase plan limits.</p><label class="check-row"><input id="bookPublished" type="checkbox" checked> Publish immediately</label><div class="form-actions"><button class="button button-primary" id="saveBookBtn" type="submit">Upload book</button><button class="button button-quiet" id="cancelEditBtn" type="button" hidden>Cancel edit</button></div><p class="form-message" id="uploadMessage" role="status"></p></form>
+          </section>
+          <section class="admin-panel admin-list-panel">
+            <div
+              class="panel-heading"><h3>Your books</h3><button class="text-button" id="refreshAdminBtn">Refresh ↻</button></div>
+            <div class="admin-book-list" id="adminBookList">
+              <p class="muted">Loading your books…</p>
+            </div>
+          </section>
+        </div>
+      </div>
+      <section id="financeView" hidden aria-label="Payments">
+        <div
+          class="panel-heading"><h3 id="financeTitle"></h3><button type="button" class="text-button" id="financeReload">Refresh</button></div>
+        <p class="notice" id="testNotice"
+          hidden>Test environment. Use fictional bank details only. No real payments or transfers.</p>
+        <p class="form-message" role="status" id="financeMessage"></p>
+        <div id="financeBody"></div>
+      </section>
+      <div
+        class="admin-footer"><span id="adminIdentity"></span><button class="button button-quiet button-small" id="signOutBtn">Sign out</button></div>
+    </dialog>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+    <noscript><div class="noscript">BookVault needs JavaScript enabled to load the library.</div></noscript>
+  </body>
+</html>
